@@ -1,0 +1,35 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Peta Rentan: klasifikasi kemiskinan</title>
+<meta name="claude:search" content="Laporan proyek machine learning klasifikasi tingkat kemiskinan kabupaten/kota di Indonesia, dengan perbandingan model dan demo prediksi interaktif.">
+<style>
+:root{--bg:#f3f6f5;--fg:#14302b;--c:#fff;--a:#0b6e5f;--w:#b4432f;--l:#cddbd7;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1d1a;--fg:#e4efec;--c:#172b27;--a:#5ccbb5;--w:#f08a73;--l:#2c4540;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1d1a;--fg:#e4efec;--c:#172b27;--a:#5ccbb5;--w:#f08a73;--l:#2c4540;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,sans-serif}
+main{max-width:44rem;margin:auto;padding:1.2rem}h1{font:700 2.5rem/1.1 Georgia,serif;margin:2rem 0 .6rem}
+h2{font:700 1.5rem Georgia,serif;margin:2.8rem 0 .5rem;border-top:2px solid var(--l);padding-top:1.2rem}
+a.btn{display:inline-block;background:var(--a);color:var(--bg);padding:.6rem 1rem;text-decoration:none;border-radius:4px}
+.box{background:var(--c);border:1px solid var(--l);padding:1rem;overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}
+td,th{border-bottom:1px solid var(--l);padding:.45rem;text-align:right}td:first-child,th:first-child{text-align:left}
+label{display:block;font-size:.9rem;margin-top:.7rem}input{width:100%;box-sizing:border-box;padding:.5rem;background:var(--bg);color:var(--fg);border:1px solid var(--l)}
+.bar{height:.8rem;background:var(--w)}output{display:block;font:700 1.4rem Georgia,serif;margin-top:1rem}
+</style></head><body><main>
+<h1>Daerah mana yang rentan miskin?</h1><p>Klasifikasi tingkat kemiskinan kabupaten/kota di Indonesia dengan machine learning. Tugas besar mata kuliah AI.</p>
+<a class="btn" href="#demo">Coba prediksi</a>
+<h2>Data</h2><p id="data"></p><p>Sumber: berkas “Klasifikasi Tingkat Kemiskinan di Indonesia” dari repositori GitHub JangAY, berisi indikator tingkat kabupaten/kota.</p><div class="box" id="prov"></div>
+<h2>Pengolahan</h2><p>Baris kosong dibuang dan koma desimal diubah ke angka. Persentase penduduk miskin (P0) tidak dipakai sebagai fitur karena berkaitan langsung dengan label. Data dibagi 80% latih dan 20% uji secara berstrata, lalu dibandingkan tiga model.</p>
+<h2>Hasil evaluasi</h2><div class="box"><table id="t"></table></div><p id="cat"></p>
+<h2 id="demo">Demo prediksi</h2><p>Nilai awal adalah median seluruh daerah. Ubah angkanya, hasil langsung dihitung dengan Regresi Logistik.</p><div class="box"><div id="f"></div><output id="o" aria-live="polite"></output></div>
+<h2>Keterbatasan</h2><p>Kelas miskin jauh lebih sedikit, data uji kecil, dan tahun data perlu dicek ke publikasi BPS. Hasil demo hanya untuk pembelajaran, bukan dasar kebijakan.</p>
+</main><script>const D={"n": 514, "miskin": 62, "latih": 411, "uji": 103, "hasil": [["Regresi Logistik", 85.4, 44.4, 100.0, 61.5, [[76, 15], [0, 12]]], ["Random Forest", 93.2, 64.7, 91.7, 75.9, [[85, 6], [1, 11]]], ["KNN (k=5)", 93.2, 77.8, 58.3, 66.7, [[89, 2], [5, 7]]]], "mean": [8.427664233576643, 10337.413625304136, 69.93605839416058, 69.63552311435522, 77.40070559610706, 85.18732360097324, 4.965304136253041, 69.57919708029196, 21252875.07785888], "sd": [1.6248936013561204, 2667.6748451643016, 6.371365767139929, 3.3824498969573513, 18.375906597981896, 15.132047191450496, 2.6085299143055987, 6.260956301386769, 48684072.398467034], "w": [-0.24524208802960884, -1.925024467328331, 0.06319019335871534, -1.1684780734509048, -0.14681401551545284, 0.15420349160809593, 0.6764146946193679, 0.5508757041846988, -0.6982231985007881], "b": -1.9026550392800219, "median": [8.305, 10196.5, 69.61, 69.975, 81.80000000000001, 89.79499999999999, 4.5649999999999995, 68.955, 8814925.5], "lo": [1.42, 3976.0, 32.84, 55.43, 0.0, 0.0, 0.0, 56.39, 147485.0], "hi": [12.83, 23888.0, 87.18, 77.73, 99.97, 100.0, 13.37, 97.93, 460081046.0], "prov": {"PAPUA": 23, "NUSA TENGGARA TIMUR": 14, "PAPUA BARAT": 9, "MALUKU": 7, "JAWA TIMUR": 3, "SUMATERA UTARA": 2, "ACEH": 1, "RIAU": 1}};const $=id=>document.getElementById(id);
+$('data').textContent=`${D.n} kabupaten/kota, ${D.miskin} berlabel miskin (${(100*D.miskin/D.n).toFixed(1)}%). Latih ${D.latih}, uji ${D.uji}.`;
+const mx=Math.max(...Object.values(D.prov));
+$('prov').innerHTML='Provinsi dengan daerah berlabel miskin terbanyak'+Object.entries(D.prov).map(([k,v])=>`<div>${k}: ${v}<div class="bar" style="width:${100*v/mx}%"></div></div>`).join('');
+$('t').innerHTML='<tr><th>Model<th>Akurasi<th>Presisi<th>Recall<th>F1</tr>'+D.hasil.map(r=>`<tr><td>${r[0]}`+r.slice(1,5).map(v=>`<td>${v}%`).join('')).join('');
+const c=D.hasil[0][5];$('cat').textContent=`Sebagai pembanding, menebak “tidak miskin” untuk semua daerah sudah menghasilkan akurasi sekitar ${(100*(1-D.miskin/D.n)).toFixed(1)}%, jadi perhatikan recall dan F1. Regresi Logistik pada data uji: ${c[1][1]} daerah miskin terdeteksi, ${c[1][0]} terlewat, ${c[0][1]} salah dikira miskin.`;
+const N=['Rata-rata lama sekolah (tahun)','Pengeluaran per kapita (ribu Rp/tahun)','Indeks Pembangunan Manusia','Umur harapan hidup (tahun)','Akses sanitasi layak (%)','Akses air minum layak (%)','Pengangguran terbuka (%)','Partisipasi angkatan kerja (%)','PDRB harga konstan (angka sesuai dataset)'];
+$('f').innerHTML=N.map((n,k)=>`<label>${n}<input type="number" step="any" value="${+D.median[k].toFixed(2)}"></label>`).join('');
+const I=[...document.querySelectorAll('input')];
+function go(){if(I.some(e=>e.value==='')){$('o').textContent='Isi semua kolom.';return}let z=D.b;I.forEach((e,k)=>z+=D.w[k]*(e.value-D.mean[k])/D.sd[k]);const p=1/(1+Math.exp(-z));
+$('o').textContent=(p>=.5?'Tergolong miskin':'Tidak tergolong miskin')+` (skor model ${(100*p).toFixed(0)} dari 100)`+(I.some((e,k)=>+e.value<D.lo[k]||+e.value>D.hi[k])?'. Ada nilai di luar rentang data.':'')}
+I.forEach(e=>e.oninput=go);go()</script></body></html>
